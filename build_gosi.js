@@ -131,6 +131,14 @@ rep('.ans-box{', `.drow{display:flex;gap:8px;align-items:flex-start;margin-top:5
 .diff-legend{font-size:.8rem;color:var(--sub);margin:4px 2px 10px}
 .ans-box{`);
 
+// 긴 빈칸(예: 계 20:5 문장 전체)이 휴대폰에서 카드를 뚫고 나가지 않게 카드 폭에서 멈춘다 (2026-11-28)
+// 학습 빈칸은 넘치면 줄바꿈, 모의고사 칸은 칸 안에서 글자가 밀린다. 짧은 빈칸은 그대로.
+rep('text-align:center;user-select:none;touch-action:manipulation;white-space:nowrap}',
+    'text-align:center;user-select:none;touch-action:manipulation;white-space:nowrap;max-width:100%;box-sizing:border-box}\n.blank.wide{white-space:normal;word-break:keep-all}');
+rep('const body=d.raw.replace(/\\{([^}]+)\\}/g,(_,w)=>`<span class="blank" style="min-width:${Math.max(3,w.length*.75)}em"',
+    'const body=d.raw.replace(/\\{([^}]+)\\}/g,(_,w)=>`<span class="blank${w.length>12?\' wide\':\'\'}" style="min-width:min(${Math.max(3,w.length*.75)}em,100%)"'); // min-width가 max-width를 이기므로 여기서도 막는다
+rep('.binp{display:inline-block;', '.binp{display:inline-block;max-width:100%;box-sizing:border-box;');
+
 // 빈칸 너비엔 애니메이션을 걸지 않는다 — 애니메이션 중 너비를 재면 2px씩 쌓여 칸이 계속 늘어났다(포커스 색 변화만 유지)
 rep('outline:none;padding:1px 4px;margin:1px;vertical-align:middle;transition:.2s}',
     'outline:none;padding:1px 4px;margin:1px;vertical-align:middle;transition:border-color .2s,background-color .2s}');

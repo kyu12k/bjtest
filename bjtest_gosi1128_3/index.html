@@ -61,7 +61,8 @@ button:active{transform:scale(.97)}
 .ans-block{display:none;background:var(--ans-bg);color:var(--ans-c);border-radius:8px;padding:10px 13px;margin-bottom:10px;font-size:1rem;line-height:1.9;word-break:keep-all;animation:fi .2s ease}
 .ans-block.show{display:block}
 @keyframes fi{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
-.blank{display:inline-block;min-width:36px;padding:2px 5px;margin:1px;border-bottom:2px solid var(--p);color:transparent;background:var(--blank-bg);border-radius:4px;cursor:pointer;font-weight:bold;text-align:center;user-select:none;touch-action:manipulation;white-space:nowrap}
+.blank{display:inline-block;min-width:36px;padding:2px 5px;margin:1px;border-bottom:2px solid var(--p);color:transparent;background:var(--blank-bg);border-radius:4px;cursor:pointer;font-weight:bold;text-align:center;user-select:none;touch-action:manipulation;white-space:nowrap;max-width:100%;box-sizing:border-box}
+.blank.wide{white-space:normal;word-break:keep-all}
 .blank.hint{color:var(--hint-c);background:var(--hint-bg)}
 .blank.ans{color:var(--ans-c);background:var(--ans-bg);border-bottom-color:transparent}
 .card-ctrl{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
@@ -76,7 +77,7 @@ button:active{transform:scale(.97)}
 .vtarea{width:100%;border:2px solid var(--blank-bg);border-radius:8px;background:var(--bg);color:var(--txt);font-size:1rem;font-family:inherit;padding:9px 12px;outline:none;resize:vertical;line-height:1.8;transition:.2s}
 .vtarea:focus{border-color:var(--p);background:var(--card)}
 [data-theme=dark] .vtarea{background:#2a2d30}
-.binp{display:inline-block;border:none;border-bottom:2px solid var(--red);background:transparent;color:var(--red);font-size:.97rem;font-family:inherit;font-weight:bold;text-align:center;outline:none;padding:1px 4px;margin:1px;vertical-align:middle;transition:border-color .2s,background-color .2s}
+.binp{display:inline-block;max-width:100%;box-sizing:border-box;border:none;border-bottom:2px solid var(--red);background:transparent;color:var(--red);font-size:.97rem;font-family:inherit;font-weight:bold;text-align:center;outline:none;padding:1px 4px;margin:1px;vertical-align:middle;transition:border-color .2s,background-color .2s}
 .binp:focus{border-bottom:3px solid var(--p);background:var(--hint-bg);border-radius:3px 3px 0 0}
 .ev-body{font-size:1rem;line-height:2.2;word-break:keep-all}
 
@@ -1284,7 +1285,7 @@ function buildStudyHtml(ex, gi){
     html+=`<div class="pdf-divider">* 다음 성구의 괄호 속에 들어갈 말을 기록하시오.</div>`;
     ex.blankData.forEach(d=>{
       const cid='sb-'+(gi.v++);
-      const body=d.raw.replace(/\{([^}]+)\}/g,(_,w)=>`<span class="blank" style="min-width:${Math.max(3,w.length*.75)}em" data-a="${w}" data-cs="${getCS(w)}" onclick="toggleBlank(this)">${w}</span>`);
+      const body=d.raw.replace(/\{([^}]+)\}/g,(_,w)=>`<span class="blank${w.length>12?' wide':''}" style="min-width:min(${Math.max(3,w.length*.75)}em,100%)" data-a="${w}" data-cs="${getCS(w)}" onclick="toggleBlank(this)">${w}</span>`);
       html+=`<div class="card"><div class="qlabel">${d.num}. ${d.ref}</div><div class="qbody" id="${cid}">${body}</div><div class="card-ctrl"><button class="btn-hint" onclick="cardHint('${cid}',this)">초성 보기</button><button class="btn-ans" onclick="cardAns('${cid}',this)">정답 보기</button></div></div>`;
     });
   }

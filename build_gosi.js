@@ -134,9 +134,42 @@ rep('.ans-box{', `.drow{display:flex;gap:8px;align-items:flex-start;margin-top:5
 // 긴 빈칸(예: 계 20:5 문장 전체)이 휴대폰에서 카드를 뚫고 나가지 않게 카드 폭에서 멈춘다 (2026-11-28)
 // 학습 빈칸은 넘치면 줄바꿈, 모의고사 칸은 칸 안에서 글자가 밀린다. 짧은 빈칸은 그대로.
 rep('text-align:center;user-select:none;touch-action:manipulation;white-space:nowrap}',
-    'text-align:center;user-select:none;touch-action:manipulation;white-space:nowrap;max-width:100%;box-sizing:border-box}\n.blank.wide{white-space:normal;word-break:keep-all}');
+    'text-align:center;user-select:none;touch-action:manipulation;white-space:nowrap;max-width:100%;box-sizing:border-box}');
+// 줄바꿈 허용은 인라인 스타일로 — 초성/정답/전체 보기 버튼이 className을 통째로 갈아 끼워서 클래스로 두면 사라진다
+// min-width가 max-width를 이기므로 min-width 자체도 카드 폭에서 막는다
 rep('const body=d.raw.replace(/\\{([^}]+)\\}/g,(_,w)=>`<span class="blank" style="min-width:${Math.max(3,w.length*.75)}em"',
-    'const body=d.raw.replace(/\\{([^}]+)\\}/g,(_,w)=>`<span class="blank${w.length>12?\' wide\':\'\'}" style="min-width:min(${Math.max(3,w.length*.75)}em,100%)"'); // min-width가 max-width를 이기므로 여기서도 막는다
+    'const body=d.raw.replace(/\\{([^}]+)\\}/g,(_,w)=>`<span class="blank" style="min-width:min(${Math.max(3,w.length*.75)}em,100%)${w.length>12?\';white-space:normal;word-break:keep-all\':\'\'}"');
+
+// 모아 학습 (2026-11-28): 학습 탭에서도 모아 풀기처럼 이 단계 모든 장의 제목만/성구만/빈칸만 모아 본다
+rep('<div id="studyView" style="display:none">\n  <div id="s-body"></div>',
+`<div id="studyView" style="display:none">
+  <div class="mode-tabs" id="studyGather" style="justify-content:center;margin-bottom:18px">
+    <button class="tab active" data-t="chapter" onclick="studyGather('chapter')">📚 장별</button>
+    <button class="tab" data-t="title" onclick="studyGather('title')">📌 제목만</button>
+    <button class="tab" data-t="verse" onclick="studyGather('verse')">📖 성구만</button>
+    <button class="tab" data-t="blank" onclick="studyGather('blank')">📝 빈칸만</button>
+  </div>
+  <div id="s-body"></div>`);
+rep('  body.print-study .card-ctrl { display: none !important; }',
+    '  body.print-study .card-ctrl { display: none !important; }\n  body.print-study #studyGather { display: none !important; }');
+rep(`function renderStudyMulti(keys){
+  const gi={v:0};`,
+`function studyGather(type){
+  const keys=curKeys||(curExam?[curExam]:[]);
+  allOn=false; document.getElementById('globalBtn').textContent='👁️ 전체 보기';
+  if(type==='chapter') renderStudyMulti(keys);
+  else {
+    const ex=buildPoolExam(type,keys); let n=0;
+    ['titleData','verseData','blankData'].forEach(f=>{ ex[f]=ex[f].map(d=>({...d,num:++n})); }); // 장마다 1번부터라 겹치는 번호를 이어 붙인다
+    document.getElementById('s-body').innerHTML=buildStudyHtml(ex,{v:0});
+    markGather(type);
+  }
+  scrollTo({top:0,behavior:'smooth'});
+}
+function markGather(type){ document.querySelectorAll('#studyGather .tab').forEach(b=>b.classList.toggle('active',b.dataset.t===type)); }
+function renderStudyMulti(keys){
+  markGather('chapter');
+  const gi={v:0};`);
 rep('.binp{display:inline-block;', '.binp{display:inline-block;max-width:100%;box-sizing:border-box;');
 
 // 빈칸 너비엔 애니메이션을 걸지 않는다 — 애니메이션 중 너비를 재면 2px씩 쌓여 칸이 계속 늘어났다(포커스 색 변화만 유지)

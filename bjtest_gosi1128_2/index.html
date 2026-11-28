@@ -62,7 +62,6 @@ button:active{transform:scale(.97)}
 .ans-block.show{display:block}
 @keyframes fi{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 .blank{display:inline-block;min-width:36px;padding:2px 5px;margin:1px;border-bottom:2px solid var(--p);color:transparent;background:var(--blank-bg);border-radius:4px;cursor:pointer;font-weight:bold;text-align:center;user-select:none;touch-action:manipulation;white-space:nowrap;max-width:100%;box-sizing:border-box}
-.blank.wide{white-space:normal;word-break:keep-all}
 .blank.hint{color:var(--hint-c);background:var(--hint-bg)}
 .blank.ans{color:var(--ans-c);background:var(--ans-bg);border-bottom-color:transparent}
 .card-ctrl{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
@@ -248,6 +247,7 @@ button:active{transform:scale(.97)}
   }
   body.print-study .qlabel { font-weight: bold; font-size: 10pt; color: #000 !important; margin-bottom: 4pt; }
   body.print-study .card-ctrl { display: none !important; }
+  body.print-study #studyGather { display: none !important; }
   body.print-study .hint-ln { font-size: 9pt; color: #555 !important; }
   body.print-study .pdf-divider { color: #000 !important; font-size: 9pt; border-top: 0.5pt solid #aaa !important; margin: 12pt 0 6pt !important; padding-top: 8pt !important; }
   body.print-study .sec-hd { background: #f2f2f2 !important; border-left: 3pt solid #333 !important; page-break-after: avoid; margin: 10pt 0 6pt !important; }
@@ -349,6 +349,12 @@ button:active{transform:scale(.97)}
 
 <!-- ── 학습 ── -->
 <div id="studyView" style="display:none">
+  <div class="mode-tabs" id="studyGather" style="justify-content:center;margin-bottom:18px">
+    <button class="tab active" data-t="chapter" onclick="studyGather('chapter')">📚 장별</button>
+    <button class="tab" data-t="title" onclick="studyGather('title')">📌 제목만</button>
+    <button class="tab" data-t="verse" onclick="studyGather('verse')">📖 성구만</button>
+    <button class="tab" data-t="blank" onclick="studyGather('blank')">📝 빈칸만</button>
+  </div>
   <div id="s-body"></div>
 </div>
 
@@ -1116,7 +1122,7 @@ function buildStudyHtml(ex, gi){
     html+=`<div class="pdf-divider">* 다음 성구의 괄호 속에 들어갈 말을 기록하시오.</div>`;
     ex.blankData.forEach(d=>{
       const cid='sb-'+(gi.v++);
-      const body=d.raw.replace(/\{([^}]+)\}/g,(_,w)=>`<span class="blank${w.length>12?' wide':''}" style="min-width:min(${Math.max(3,w.length*.75)}em,100%)" data-a="${w}" data-cs="${getCS(w)}" onclick="toggleBlank(this)">${w}</span>`);
+      const body=d.raw.replace(/\{([^}]+)\}/g,(_,w)=>`<span class="blank" style="min-width:min(${Math.max(3,w.length*.75)}em,100%)${w.length>12?';white-space:normal;word-break:keep-all':''}" data-a="${w}" data-cs="${getCS(w)}" onclick="toggleBlank(this)">${w}</span>`);
       html+=`<div class="card"><div class="qlabel">${d.num}. ${d.ref}</div><div class="qbody" id="${cid}">${body}</div><div class="card-ctrl"><button class="btn-hint" onclick="cardHint('${cid}',this)">초성 보기</button><button class="btn-ans" onclick="cardAns('${cid}',this)">정답 보기</button></div></div>`;
     });
   }
@@ -1136,7 +1142,21 @@ function toggleSec(hd){
   if(caret)caret.textContent=c?'▸':'▾';
 }
 
+function studyGather(type){
+  const keys=curKeys||(curExam?[curExam]:[]);
+  allOn=false; document.getElementById('globalBtn').textContent='👁️ 전체 보기';
+  if(type==='chapter') renderStudyMulti(keys);
+  else {
+    const ex=buildPoolExam(type,keys); let n=0;
+    ['titleData','verseData','blankData'].forEach(f=>{ ex[f]=ex[f].map(d=>({...d,num:++n})); }); // 장마다 1번부터라 겹치는 번호를 이어 붙인다
+    document.getElementById('s-body').innerHTML=buildStudyHtml(ex,{v:0});
+    markGather(type);
+  }
+  scrollTo({top:0,behavior:'smooth'});
+}
+function markGather(type){ document.querySelectorAll('#studyGather .tab').forEach(b=>b.classList.toggle('active',b.dataset.t===type)); }
 function renderStudyMulti(keys){
+  markGather('chapter');
   const gi={v:0};
   let html='';
   keys.forEach((key,kidx)=>{

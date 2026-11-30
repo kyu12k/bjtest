@@ -136,7 +136,7 @@
     <div class="modal-content">
         <h2>⚠️ 시험 대비 안내</h2>
         <p>계 17장 빈칸 채우기 + 내용 시험 대비 페이지입니다.<br><br>
-        <strong>빈칸 채우기(1~7번)</strong>는 자동 채점됩니다.<br>
+        <strong>빈칸 채우기(1~8번)</strong>는 자동 채점됩니다.<br>
         <strong>내용 시험(9~10번)</strong>은 모범답안과 비교해 자가 채점하세요.<br><br>
         쉼표(,)와 띄어쓰기 오류는 자동 보정됩니다.</p>
         <button id="amenBtn" class="btn-amen" disabled>아멘 (2초 후 활성화)</button>
@@ -147,7 +147,7 @@
     <header>
         <h1 style="font-size:1.4rem;line-height:1.4">📖 계 17장 빈칸 채우기 시험 대비</h1>
         <p style="color:var(--hint-color);font-size:.88rem;margin:0 0 4px">12/6(일) 신 43년(22차) 인 맞음 확인 시험 · 대면</p>
-        <p style="color:var(--hint-color);font-size:.88rem;margin:0 0 16px">빈칸 채우기 7문제 (자동 채점) + 내용 시험 2문제 (자가 채점)</p>
+        <p style="color:var(--hint-color);font-size:.88rem;margin:0 0 16px">빈칸 채우기 8문제 (자동 채점) + 내용 시험 2문제 (자가 채점)</p>
 
         <div class="dashboard">
             <div class="stage-column">
@@ -193,7 +193,7 @@
                     <button id="hardModeBtn" onclick="toggleHardMode()" style="padding:6px 16px;border:2px solid #e67e00;border-radius:20px;background:transparent;color:#e67e00;font-weight:bold;cursor:pointer;font-family:inherit;font-size:.88rem;transition:.2s;">🔒 심화 모드 OFF</button>
                     <span style="font-size:.8rem;color:#888;margin-left:8px;">켜면 구절 전체를 통으로 입력</span>
                 </div>                <div class="exam-notice">
-                    💡 <strong>빈칸(1~7번)</strong> 자동 채점 · <strong>내용(9~10번)</strong> 채점 후 모범답안 공개<br>
+                    💡 <strong>빈칸(1~8번)</strong> 자동 채점 · <strong>내용(9~10번)</strong> 채점 후 모범답안 공개<br>
                     <span style="color:var(--primary-color);">* 쉼표(,)와 띄어쓰기 오류는 정답으로 인정됩니다!</span>
                 </div>
             </div>
@@ -202,7 +202,7 @@
         </div>
         <div id="exam-result-area" class="result-screen" style="display:none;">
             <h2>🎉 채점 결과 🎉</h2>
-            <p style="font-size:.9rem;color:var(--hint-color);">빈칸 채우기 (1~7번) 자동 채점</p>
+            <p style="font-size:.9rem;color:var(--hint-color);">빈칸 채우기 (1~8번) 자동 채점</p>
             <div class="score-display" id="finalScore"></div>
             <p id="examResultMessage"></p>
             <button class="btn-retry" onclick="retryCurrentExam()">다시 도전하기</button>
@@ -254,16 +254,16 @@
         ]
     },
     {
-        "label": "3. 계 17:5~7",
+        "label": "3. 계 17:5~6",
         "lines": [
             "그 이마에 이름이 기록되었으니 {비밀}이라, 큰 {바벨론}이라, 땅의 음녀들과 {가증한 것들의 어미}라 하였더라",
-            "또 내가 보매 이 여자가 성도들의 {피}와 예수의 증인들의 {피에 취한지라} 내가 그 여자를 보고 {기이히 여기고} 크게 기이히 여기니",
-            "천사가 가로되 왜 기이히 여기느냐 내가 여자와 그의 탄바 {일곱 머리와 열 뿔 가진 짐승}의 {비밀}을 네게 이르리라"
+            "또 내가 보매 이 여자가 성도들의 {피}와 예수의 증인들의 {피에 취한지라} 내가 그 여자를 보고 {기이히 여기고} 크게 기이히 여기니"
         ]
     },
     {
-        "label": "4. 계 17:8",
+        "label": "4. 계 17:7~8",
         "lines": [
+            "천사가 가로되 왜 기이히 여기느냐 내가 여자와 그의 탄바 {일곱 머리와 열 뿔 가진 짐승}의 {비밀}을 네게 이르리라",
             "네가 본 짐승은 전에 있었다가 시방 없으나 장차 {무저갱}으로부터 올라와 {멸망}으로 들어갈 자니 땅에 거하는 자들로서 창세 이후로 {생명책}에 녹명되지 못한 자들이 이전에 있었다가 시방 없으나 장차 나올 짐승을 보고 {기이히 여기리라}"
         ]
     },
@@ -276,17 +276,22 @@
         ]
     },
     {
-        "label": "6. 계 17:12~14",
+        "label": "6. 계 17:12~13",
         "lines": [
             "네가 보던 {열 뿔}은 {열 왕}이니 아직 나라를 얻지 못하였으나 다만 짐승으로 더불어 {임금처럼 권세}를 {일시 동안} 받으리라",
-            "저희가 {한 뜻}을 가지고 자기의 {능력과 권세}를 짐승에게 주더라",
-            "저희가 {어린 양}으로 더불어 싸우려니와 어린 양은 {만주의 주}시요 {만왕의 왕}이시므로 저희를 이기실터이요 또 그와 함께 있는 자들 곧 부르심을 입고 빼내심을 얻고 {진실한 자들}은 이기리로다"
+            "저희가 {한 뜻}을 가지고 자기의 {능력과 권세}를 짐승에게 주더라"
         ]
     },
     {
-        "label": "7. 계 17:15~18",
+        "label": "7. 계 17:14~15",
         "lines": [
-            "또 천사가 내게 말하되 네가 본바 음녀의 앉은 {물}은 {백성과 무리와 열국과 방언들}이니라",
+            "저희가 {어린 양}으로 더불어 싸우려니와 어린 양은 {만주의 주}시요 {만왕의 왕}이시므로 저희를 이기실터이요 또 그와 함께 있는 자들 곧 부르심을 입고 빼내심을 얻고 {진실한 자들}은 이기리로다",
+            "또 천사가 내게 말하되 네가 본바 음녀의 앉은 {물}은 {백성과 무리와 열국과 방언들}이니라"
+        ]
+    },
+    {
+        "label": "8. 계 17:16~18",
+        "lines": [
             "네가 본바 이 {열 뿔과 짐승}이 음녀를 미워하여 {망하게 하고} 벌거벗게 하고 그 살을 먹고 {불로 아주 사르리라}",
             "하나님이 자기 뜻대로 할 마음을 저희에게 주사 {한 뜻}을 이루게 하시고 저희 나라를 그 {짐승에게 주게 하시되} 하나님 말씀이 {응하기까지} 하심이니라",
             "또 네가 본바 여자는 땅의 임금들을 다스리는 {큰 성}이라 하더라"
@@ -294,7 +299,7 @@
     }
 ];
 
-    // ✏️ 내용 시험 데이터 (8번은 안내문에 없음)
+    // ✏️ 내용 시험 데이터 (9~10번)
     const contentQuestions = [
     {
         "label": "9.",

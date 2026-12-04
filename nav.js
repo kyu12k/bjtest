@@ -47,10 +47,10 @@
   var REP_KINDS=['오류','본문 오타','불편','건의'];
   var repBtn=document.createElement('button');
   repBtn.type='button';
-  repBtn.textContent='💬';
+  repBtn.textContent='💬 오류 신고';
   repBtn.title='오류·불편 신고';
   repBtn.setAttribute('aria-label','오류·불편 신고');
-  repBtn.style.cssText='position:fixed;bottom:28px;right:'+(isMain?28:160)+'px;z-index:9999;width:42px;height:42px;border-radius:50%;background:#fff;color:#3b5998;border:2px solid #3b5998;cursor:pointer;font-size:1.15rem;line-height:1;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.22);font-family:inherit';
+  repBtn.style.cssText='position:fixed;bottom:28px;right:'+(isMain?28:152)+'px;z-index:9999;background:#fff;color:#3b5998;border:2px solid #3b5998;cursor:pointer;padding:8px 14px;border-radius:24px;font-size:.88rem;font-weight:bold;font-family:inherit;box-shadow:0 4px 12px rgba(0,0,0,.22);white-space:nowrap';
   var repBox=null;
   function openReport(){
     if(!repBox){
@@ -177,6 +177,7 @@
   btn.onclick=function(){location.href='/';};
   function mount(){
     document.body.appendChild(btn);
+    if(btn.offsetWidth) repBtn.style.right=(28+btn.offsetWidth+10)+'px'; // 신고 버튼을 처음으로 버튼 바로 왼쪽에
     // 마지막 칸도 버튼 위로 올릴 수 있게 바닥 여백 확보
     if(parseFloat(getComputedStyle(document.body).paddingBottom)<100) document.body.style.paddingBottom='100px';
   }

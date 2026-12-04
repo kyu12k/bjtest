@@ -245,6 +245,17 @@ const cleanUser = userAnswer.trim().replace(/[,()]/g, '');
 
 ---
 
+## 💬 오류·불편 신고 (2026-12-04~)
+
+- 모든 페이지 오른쪽 아래 💬 버튼(`nav.js`, "처음으로" 왼쪽. 메인은 그 자리). 종류(오류/본문 오타/불편/건의)·내용·연락처(선택)
+- `functions/api/report.js` — `POST`: D1 `reports` 표에 저장(`migrations/0004_reports.sql`) 후 텔레그램 알림. 페이지 주소·제목·모드(`currentMode`/`activeLevel`/`hardMode4` 전역값이 있으면)·기기·앱 여부가 자동으로 붙는다
+- **알림은 telegram-report-bot의 같은 봇 토큰으로 `sendMessage`만 한다.** 봇 코드(Railway)는 건드리지 않음. 인라인 버튼을 달면 콜백이 그 봇의 `handle_callback`으로 가니 달지 말 것
+- 비밀값(Pages secret): `TG_BOT_TOKEN`, `TG_CHAT_ID`(본인 개인 채팅), `REPORT_ADMIN_KEY`. 확인: `npx wrangler pages secret list --project-name bjtest`
+- 목록·처리 완료: `https://bjtest.pages.dev/api/report?key=비밀키` (`&all=1` 완료 건 포함)
+- 제한: 같은 기기 하루 5건, 텔레그램 알림 하루 50건(넘으면 저장만), 숨은 함정 칸(hp)
+
+---
+
 ## 배포
 
 ```bash

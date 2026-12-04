@@ -31,7 +31,98 @@
   };
 
   var p=location.pathname;
-  if(p==='/'||p==='/index.html')return; // 메인은 집계 표시와 함께 직접 호출한다
+  var isMain=(p==='/'||p==='/index.html');
+
+  // ── 💬 오류·불편 신고 (모든 페이지, 메인 포함) — functions/api/report.js → D1 + 텔레그램 알림 ──
+  // 처음으로 버튼 왼쪽에 둔다(메인엔 처음으로 버튼이 없어 그 자리). 왼쪽 아래는 페이지의 ⬆️ 버튼 자리
+  function globalVal(name){ try{ return new Function('return typeof '+name+'!=="undefined"?'+name+':undefined')(); }catch(e){ return undefined; } }
+  function reportCtx(){
+    var c={title:document.title.slice(0,80), screen:innerWidth+'x'+innerHeight};
+    var m=globalVal('currentMode'), l=globalVal('activeLevel'), h=globalVal('hardMode4');
+    if(typeof m==='string') c.mode=m;
+    if(typeof l==='number') c.level=l;
+    if(h===true) c.hard=1;
+    return c;
+  }
+  var REP_KINDS=['오류','본문 오타','불편','건의'];
+  var repBtn=document.createElement('button');
+  repBtn.type='button';
+  repBtn.textContent='💬';
+  repBtn.title='오류·불편 신고';
+  repBtn.setAttribute('aria-label','오류·불편 신고');
+  repBtn.style.cssText='position:fixed;bottom:28px;right:'+(isMain?28:160)+'px;z-index:9999;width:42px;height:42px;border-radius:50%;background:#fff;color:#3b5998;border:2px solid #3b5998;cursor:pointer;font-size:1.15rem;line-height:1;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.22);font-family:inherit';
+  var repBox=null;
+  function openReport(){
+    if(!repBox){
+      repBox=document.createElement('div');
+      repBox.id='bjRep';
+      repBox.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+      repBox.innerHTML=
+        '<div style="background:#fff;color:#222;border-radius:14px;max-width:420px;width:100%;padding:20px;box-sizing:border-box;font-family:inherit;box-shadow:0 10px 30px rgba(0,0,0,.3);max-height:92vh;overflow:auto">'+
+        '<div style="font-weight:bold;font-size:1.1rem;margin-bottom:4px">💬 오류·불편 신고</div>'+
+        '<div style="font-size:.82rem;color:#777;margin-bottom:12px">어느 페이지에서 보냈는지는 자동으로 함께 전달돼요.</div>'+
+        '<div id="bjRepKinds" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>'+
+        '<textarea id="bjRepMsg" rows="5" maxlength="2000" placeholder="어떤 문제가 있었는지 적어 주세요. (예: 4단계 모의고사에서 3번 빈칸이 맞게 썼는데 틀렸다고 나와요)" style="width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:8px;padding:10px;font-size:16px;font-family:inherit;resize:vertical;color:#222;background:#fff"></textarea>'+
+        '<input id="bjRepContact" maxlength="100" placeholder="연락처 (선택 — 답변을 원하시면)" style="width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:8px;padding:9px 10px;font-size:16px;font-family:inherit;margin-top:8px;color:#222;background:#fff">'+
+        '<input id="bjRepHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'+
+        '<div id="bjRepNote" style="font-size:.85rem;min-height:1.2em;margin:8px 0;color:#c62828"></div>'+
+        '<div style="display:flex;gap:8px;justify-content:flex-end">'+
+        '<button type="button" id="bjRepClose" style="padding:9px 16px;border:none;border-radius:8px;background:#e0e0e0;color:#333;font-weight:bold;cursor:pointer;font-family:inherit">닫기</button>'+
+        '<button type="button" id="bjRepSend" style="padding:9px 18px;border:none;border-radius:8px;background:#3b5998;color:#fff;font-weight:bold;cursor:pointer;font-family:inherit">보내기</button>'+
+        '</div></div>';
+      document.body.appendChild(repBox);
+      var kinds=repBox.querySelector('#bjRepKinds');
+      REP_KINDS.forEach(function(k,i){
+        var b=document.createElement('button');
+        b.type='button'; b.textContent=k; b.dataset.kind=k;
+        b.style.cssText='padding:6px 12px;border-radius:16px;border:1px solid #3b5998;cursor:pointer;font-family:inherit;font-size:.88rem';
+        b.onclick=function(){ pick(k); };
+        kinds.appendChild(b);
+      });
+      repBox.addEventListener('click',function(e){ if(e.target===repBox) closeReport(); });
+      repBox.querySelector('#bjRepClose').onclick=closeReport;
+      repBox.querySelector('#bjRepSend').onclick=sendReport;
+    }
+    pick(repBox.dataset.kind||'오류');
+    repBox.querySelector('#bjRepNote').textContent='';
+    repBox.style.display='flex';
+    document.addEventListener('keydown',escClose);
+    setTimeout(function(){ repBox.querySelector('#bjRepMsg').focus(); },50);
+  }
+  function pick(k){
+    repBox.dataset.kind=k;
+    [].forEach.call(repBox.querySelectorAll('#bjRepKinds button'),function(b){
+      var on=b.dataset.kind===k; b.style.background=on?'#3b5998':'#fff'; b.style.color=on?'#fff':'#3b5998';
+    });
+  }
+  function escClose(e){ if(e.key==='Escape') closeReport(); }
+  function closeReport(){ if(repBox) repBox.style.display='none'; document.removeEventListener('keydown',escClose); }
+  function sendReport(){
+    var msgEl=repBox.querySelector('#bjRepMsg'), note=repBox.querySelector('#bjRepNote'), send=repBox.querySelector('#bjRepSend');
+    var msg=msgEl.value.trim();
+    if(msg.length<2){ note.style.color='#c62828'; note.textContent='내용을 적어 주세요.'; msgEl.focus(); return; }
+    var vid=null; try{ vid=getVid(); }catch(e){}
+    if(!vid){ note.style.color='#c62828'; note.textContent='이 브라우저에서는 보낼 수 없어요. (저장 공간 차단)'; return; }
+    send.disabled=true; send.textContent='보내는 중…';
+    fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      vid:vid, kind:repBox.dataset.kind, msg:msg, contact:repBox.querySelector('#bjRepContact').value,
+      page:location.pathname+location.search+location.hash, ctx:reportCtx(), pwa:isApp(), hp:repBox.querySelector('#bjRepHp').value
+    })}).then(function(r){ return r.json().catch(function(){ return {ok:false}; }).then(function(j){ return {r:r,j:j}; }); })
+    .then(function(x){
+      if(x.r.ok&&x.j.ok){
+        msgEl.value=''; repBox.querySelector('#bjRepContact').value='';
+        note.style.color='#2e7d32'; note.textContent='감사합니다 🙏 잘 받았어요. 확인 후 고치겠습니다.';
+        setTimeout(closeReport,1800);
+      } else { note.style.color='#c62828'; note.textContent=(x.j&&x.j.error)||'보내지 못했어요. 잠시 후 다시 시도해 주세요.'; }
+    }).catch(function(){ note.style.color='#c62828'; note.textContent='인터넷 연결을 확인하고 다시 보내 주세요.'; })
+    .then(function(){ send.disabled=false; send.textContent='보내기'; });
+  }
+  repBtn.onclick=openReport;
+  function mountReport(){ if(!repBtn.parentNode) document.body.appendChild(repBtn); }
+  document.addEventListener('DOMContentLoaded',mountReport);
+  if(document.readyState!=='loading')mountReport();
+
+  if(isMain)return; // 메인은 방문 집계 표시와 함께 직접 호출하고, 처음으로 버튼도 없다
   window.bjVisit(false).catch(function(){});
 
   var btn=document.createElement('button');
@@ -50,7 +141,7 @@
 
   // 입력 중인 칸이 화면 바닥(=처음으로 버튼 자리)에 붙으면 페이지를 밀어 올린다
   var CLEAR=90;
-  function isField(el){ return el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&/^(text|search|)$/.test(el.type))); }
+  function isField(el){ return el&&!(el.closest&&el.closest('#bjRep'))&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&/^(text|search|)$/.test(el.type))); }
   function keepClear(){
     var el=document.activeElement;
     if(!isField(el)) return;

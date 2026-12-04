@@ -252,6 +252,7 @@ const cleanUser = userAnswer.trim().replace(/[,()]/g, '');
 - **알림은 telegram-report-bot의 같은 봇 토큰으로 `sendMessage`만 한다.** 봇 코드(Railway)는 건드리지 않음. 인라인 버튼을 달면 콜백이 그 봇의 `handle_callback`으로 가니 달지 말 것
 - 비밀값(Pages secret): `TG_BOT_TOKEN`, `TG_CHAT_ID`(본인 개인 채팅), `REPORT_ADMIN_KEY`. 확인: `npx wrangler pages secret list --project-name bjtest`
 - 목록·처리 완료: `https://bjtest.pages.dev/api/report?key=비밀키` (`&all=1` 완료 건 포함)
+- **사진 1장 첨부**(12/4~): 브라우저에서 긴 변 2000px JPEG로 줄여(EXIF 제거) multipart로 보낸다. 사진은 텔레그램 `sendPhoto`로만 보내고 D1 `reports.photo`엔 file_id만(`0005`). 목록 페이지는 `&photo=번호`로 텔레그램에서 받아 보여 준다. 알림을 못 보내면 사진은 남지 않음(`unsent`)
 - 제한: 같은 기기 하루 5건, 텔레그램 알림 하루 50건(넘으면 저장만), 숨은 함정 칸(hp)
 
 ---

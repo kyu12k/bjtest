@@ -64,6 +64,12 @@
         '<div id="bjRepKinds" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>'+
         '<textarea id="bjRepMsg" rows="5" maxlength="2000" placeholder="어떤 문제가 있었는지 적어 주세요. (예: 4단계 모의고사에서 3번 빈칸이 맞게 썼는데 틀렸다고 나와요)" style="width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:8px;padding:10px;font-size:16px;font-family:inherit;resize:vertical;color:#222;background:#fff"></textarea>'+
         '<input id="bjRepContact" maxlength="100" placeholder="연락처 (선택 — 답변을 원하시면)" style="width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:8px;padding:9px 10px;font-size:16px;font-family:inherit;margin-top:8px;color:#222;background:#fff">'+
+        '<div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap">'+
+        '<label style="padding:7px 12px;border:1px dashed #3b5998;border-radius:8px;color:#3b5998;cursor:pointer;font-size:.88rem;font-weight:bold">📷 사진 첨부'+
+        '<input type="file" id="bjRepFile" accept="image/*" style="display:none"></label>'+
+        '<span id="bjRepPrev" style="display:none;position:relative"><img id="bjRepImg" alt="" style="height:56px;max-width:120px;border-radius:6px;border:1px solid #ccc;vertical-align:middle">'+
+        '<button type="button" id="bjRepDel" aria-label="사진 빼기" style="position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;border:none;background:#555;color:#fff;font-size:.75rem;line-height:22px;padding:0;cursor:pointer">✕</button></span>'+
+        '</div>'+
         '<input id="bjRepHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'+
         '<div id="bjRepNote" style="font-size:.85rem;min-height:1.2em;margin:8px 0;color:#c62828"></div>'+
         '<div style="display:flex;gap:8px;justify-content:flex-end">'+
@@ -82,6 +88,16 @@
       repBox.addEventListener('click',function(e){ if(e.target===repBox) closeReport(); });
       repBox.querySelector('#bjRepClose').onclick=closeReport;
       repBox.querySelector('#bjRepSend').onclick=sendReport;
+      repBox.querySelector('#bjRepFile').onchange=function(){
+        var f=this.files&&this.files[0], note=repBox.querySelector('#bjRepNote'), send=repBox.querySelector('#bjRepSend');
+        this.value='';
+        if(!f) return;
+        note.textContent=''; send.disabled=true;
+        shrinkPhoto(f).then(setPhoto,function(){
+          setPhoto(null); note.style.color='#c62828'; note.textContent='이 사진은 읽을 수 없어요. 글만 보내거나 화면을 캡처해서 다시 골라 주세요.';
+        }).then(function(){ send.disabled=false; });
+      };
+      repBox.querySelector('#bjRepDel').onclick=function(){ setPhoto(null); };
     }
     pick(repBox.dataset.kind||'오류');
     repBox.querySelector('#bjRepNote').textContent='';
@@ -95,6 +111,30 @@
       var on=b.dataset.kind===k; b.style.background=on?'#3b5998':'#fff'; b.style.color=on?'#fff':'#3b5998';
     });
   }
+  // 사진은 보내기 전에 긴 변 2000px·JPEG로 줄인다 — 용량이 줄고, 촬영 위치 등 EXIF 정보도 함께 지워진다
+  var repPhoto=null, repPhotoUrl=null;
+  function shrinkPhoto(file){
+    return new Promise(function(res,rej){
+      if(!/^image\//.test(file.type||'image/')) return rej();
+      var url=URL.createObjectURL(file), img=new Image();
+      img.onload=function(){
+        var w=img.naturalWidth, h=img.naturalHeight, s=Math.min(1,2000/Math.max(w,h));
+        var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*s)); c.height=Math.max(1,Math.round(h*s));
+        var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function(b){ b?res(b):rej(); },'image/jpeg',0.82);
+      };
+      img.onerror=function(){ URL.revokeObjectURL(url); rej(); };
+      img.src=url;
+    });
+  }
+  function setPhoto(blob){
+    if(repPhotoUrl){ URL.revokeObjectURL(repPhotoUrl); repPhotoUrl=null; }
+    repPhoto=blob||null;
+    var prev=repBox.querySelector('#bjRepPrev');
+    if(repPhoto){ repPhotoUrl=URL.createObjectURL(repPhoto); repBox.querySelector('#bjRepImg').src=repPhotoUrl; prev.style.display='inline-block'; }
+    else { repBox.querySelector('#bjRepImg').removeAttribute('src'); prev.style.display='none'; }
+  }
   function escClose(e){ if(e.key==='Escape') closeReport(); }
   function closeReport(){ if(repBox) repBox.style.display='none'; document.removeEventListener('keydown',escClose); }
   function sendReport(){
@@ -104,13 +144,17 @@
     var vid=null; try{ vid=getVid(); }catch(e){}
     if(!vid){ note.style.color='#c62828'; note.textContent='이 브라우저에서는 보낼 수 없어요. (저장 공간 차단)'; return; }
     send.disabled=true; send.textContent='보내는 중…';
-    fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    var data=JSON.stringify({
       vid:vid, kind:repBox.dataset.kind, msg:msg, contact:repBox.querySelector('#bjRepContact').value,
       page:location.pathname+location.search+location.hash, ctx:reportCtx(), pwa:isApp(), hp:repBox.querySelector('#bjRepHp').value
-    })}).then(function(r){ return r.json().catch(function(){ return {ok:false}; }).then(function(j){ return {r:r,j:j}; }); })
+    });
+    var opt;
+    if(repPhoto){ var fd=new FormData(); fd.append('data',data); fd.append('photo',repPhoto,'report.jpg'); opt={method:'POST',body:fd}; }
+    else opt={method:'POST',headers:{'Content-Type':'application/json'},body:data};
+    fetch('/api/report',opt).then(function(r){ return r.json().catch(function(){ return {ok:false}; }).then(function(j){ return {r:r,j:j}; }); })
     .then(function(x){
       if(x.r.ok&&x.j.ok){
-        msgEl.value=''; repBox.querySelector('#bjRepContact').value='';
+        msgEl.value=''; repBox.querySelector('#bjRepContact').value=''; setPhoto(null);
         note.style.color='#2e7d32'; note.textContent='감사합니다 🙏 잘 받았어요. 확인 후 고치겠습니다.';
         setTimeout(closeReport,1800);
       } else { note.style.color='#c62828'; note.textContent=(x.j&&x.j.error)||'보내지 못했어요. 잠시 후 다시 시도해 주세요.'; }

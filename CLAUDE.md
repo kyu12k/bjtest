@@ -33,10 +33,13 @@ PWA 지원 (manifest.json + sw.js).
   bjtest_5passage/         ← 5구절 핵심 시험 (계 3·12·15·18·22장)
   bjtest_gosi1031/         ← 10/31 천국고시 대비 (1단계 계3~4 · 2단계 6~8 · 3단계 10~12 · 4단계 15~18, 모든 절). build_gosi1031.js로 생성. 4단계 자문회용 문답지(25문항)는 별도 문제지 4A, ?exam=4A로 연다
   bjtest_gosi1128_{1~4}/   ← 11/28 6차 천국고시 모의고사 대비 — 단계마다 페이지 하나(1단계 계4~5 · 2단계 9~10 · 3단계 13~15 · 4단계 19~22, 모든 절). build_gosi.js로 생성. 다음 천국고시는 build_gosi.js의 GOSI만 바꿔 다시 돌린다
-  bjtest14_exam19/         ← 10/25 19차 인 맞음 확인 시험 (계 14장 빈칸 7 + 내용 3). bjtest13_exam 형식
-  bjtest15_exam20/         ← 11/8 20차 인 맞음 확인 시험 (계 15:1~8 빈칸 7 + 내용 3). 14_exam19 복사 + 한글 입력 보호(blur 후 이동·guardCarry) 포함
-  bjtest16_exam21/         ← 11/15 21차 인 맞음 확인 시험 (계 16:2~6, 8~17, 21 빈칸 7 + 내용 3). 15_exam20 복사
-  bjtest17_exam22/         ← 12/6 22차 인 맞음 확인 시험 (계 17:1~18 빈칸 8 + 내용 2). 16_exam21 복사. 다음 시험 템플릿은 이것
+  exam-engine.js           ← ★ 인 맞음 확인 시험 페이지 공통 엔진 (아래 6개). build_exam_engine.js로 뽑아냄
+  exam-engine.css          ← ★ 같은 페이지들의 공통 스타일
+  bjtest12_exam/ · bjtest13_exam/   ← 18차(10/11) 이전 인 맞음 확인 시험 (계 12·13장)
+  bjtest14_exam19/         ← 10/25 19차 인 맞음 확인 시험 (계 14장 빈칸 7 + 내용 3)
+  bjtest15_exam20/         ← 11/8 20차 인 맞음 확인 시험 (계 15:1~8 빈칸 7 + 내용 3)
+  bjtest16_exam21/         ← 11/15 21차 인 맞음 확인 시험 (계 16:2~6, 8~17, 21 빈칸 7 + 내용 3)
+  bjtest17_exam22/         ← 12/6 22차 인 맞음 확인 시험 (계 17:1~18 빈칸 8 + 내용 2). 다음 시험 템플릿은 이것
 ```
 
 ---
@@ -174,9 +177,30 @@ const chapterData = [
 node -e "const fs=require('fs');for(let c=1;c<=22;c++){const f='bjtest'+c+'/index.html';fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/[?]v=\d+/g,'?v=20260928'))}"
 ```
 
-### 시험 페이지 16장 — 아직 복붙이다
+### 인 맞음 확인 시험 6개 — exam-engine.js 한 곳만 고친다 (2026-12-04 이후)
 
-`bjtest{N}_exam` · `bjtest_mock` · `bjtest_kingdom*` · `bjtest_5passage` 등은 구조가 제각각이라 엔진을 쓰지 않는다.
+`bjtest12_exam` · `13_exam` · `14_exam19` · `15_exam20` · `16_exam21` · `17_exam22`는 같은 코드의 복사본이었다.
+동작·화면 틀은 `/exam-engine.js` · `/exam-engine.css`로 뽑았고, 페이지(약 3KB)엔 데이터만 있다.
+
+```html
+<link rel="stylesheet" href="/exam-engine.css?v=20261204">
+…
+<script>
+    const EXAM = { ch: 17, sub: "12/6(일) 신 43년(22차) 인 맞음 확인 시험 · 대면" };  // sub: null이면 안내 줄 생략
+    const blankQuestions = [ { "label": "1. 계 17:1~2", "lines": [ "… {빈칸} …" ] }, … ];
+    const contentQuestions = [ { "label": "9.", "question": "…", "answer": "…", "source": "…" }, … ];
+</script>
+<script src="/exam-engine.js?v=20261204"></script>
+```
+
+- **새 시험 페이지**: 가장 최근 폴더를 복사해 `<title>`·`EXAM`·두 배열만 바꾼다. 문항 수("빈칸 채우기 8문제")와 번호 범위("1~8번", "9~10번")는 엔진이 배열에서 센다. 내용 시험 번호는 `label`의 숫자를 따른다(안내문에서 번호가 빠지는 시험이 있었음)
+- **⚠️ exam-engine.js·css를 고치면 6개 페이지의 `?v=`를 함께 올린다** (장 페이지의 engine.js와 같은 규칙)
+- `build_exam_engine.js`는 옛 복붙 → 엔진 변환에 한 번 쓴 기록용이다. 다시 돌리지 않는다
+- 엔진이 만든 화면이 변환 전과 같은지 jsdom(1~4단계 학습·정답 보기·라운드·모의고사·심화·채점·오답 노트)과 Chromium 스크린샷으로 대조했다. 12~14번은 이때 한글 입력 보호(blur 후 이동·guardCarry)가 새로 들어갔다
+
+### 나머지 시험 페이지 — 아직 복붙이다
+
+`bjtest{N}_exam`(4~9·11·14·1_2) · `bjtest_mock` · `bjtest_kingdom*` · `bjtest_5passage` 등은 구조가 제각각이라 엔진을 쓰지 않는다.
 이쪽 공통 기능을 고치려면 **여전히 전부 고쳐야 한다.** 커밋 이력의 「(36개 페이지)」가 그 흔적이다.
 
 **방법: 일괄 적용 스크립트를 쓴다.**

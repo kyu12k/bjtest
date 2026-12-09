@@ -226,6 +226,9 @@ html = html.replace(spotBtn[0], '<button hidden' + spotBtn[1]);
 return html;
 }
 
+// build_gosi_paper.js(문답지형)가 applyCommon 등을 빌려 쓴다 — require로 불릴 땐 페이지를 만들지 않는다
+module.exports = { applyCommon, TITLES, loadVerses };
+if (require.main === module) {
 const mock = fs.readFileSync('bjtest_mock/index.html', 'utf8');
 for (const [stage, chs] of Object.entries(GOSI.stages)) {
     if (chs.length > 4) throw new Error(`${stage}단계: 장이 4개를 넘음 (엔진은 s-1~s-4만 봄)`);
@@ -275,4 +278,5 @@ for (const [stage, chs] of Object.entries(GOSI.stages)) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(`${dir}/index.html`, html);
     console.log(`${dir}  ${stage}단계 ${R}\n` + report.join('\n'));
+}
 }

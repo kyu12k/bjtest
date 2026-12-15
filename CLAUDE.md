@@ -40,7 +40,8 @@ PWA 지원 (manifest.json + sw.js).
   bjtest14_exam19/         ← 10/25 19차 인 맞음 확인 시험 (계 14장 빈칸 7 + 내용 3)
   bjtest15_exam20/         ← 11/8 20차 인 맞음 확인 시험 (계 15:1~8 빈칸 7 + 내용 3)
   bjtest16_exam21/         ← 11/15 21차 인 맞음 확인 시험 (계 16:2~6, 8~17, 21 빈칸 7 + 내용 3)
-  bjtest17_exam22/         ← 12/6 22차 인 맞음 확인 시험 (계 17:1~18 빈칸 8 + 내용 2). 다음 시험 템플릿은 이것
+  bjtest17_exam22/         ← 12/6 22차 인 맞음 확인 시험 (계 17:1~18 빈칸 8 + 내용 2)
+  bjtest18_exam23/         ← 12/20 23차 인 맞음 확인 시험 (계 18:1~10·14~15·19~20·23~24 빈칸 8 + 내용 2). 다음 시험 템플릿은 이것
 ```
 
 ---
@@ -178,9 +179,9 @@ const chapterData = [
 node -e "const fs=require('fs');for(let c=1;c<=22;c++){const f='bjtest'+c+'/index.html';fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/[?]v=\d+/g,'?v=20260928'))}"
 ```
 
-### 인 맞음 확인 시험 6개 — exam-engine.js 한 곳만 고친다 (2026-12-04 이후)
+### 인 맞음 확인 시험 7개 — exam-engine.js 한 곳만 고친다 (2026-12-04 이후)
 
-`bjtest12_exam` · `13_exam` · `14_exam19` · `15_exam20` · `16_exam21` · `17_exam22`는 같은 코드의 복사본이었다.
+`bjtest12_exam` · `13_exam` · `14_exam19` · `15_exam20` · `16_exam21` · `17_exam22` · `18_exam23`는 같은 코드의 복사본이었다.
 동작·화면 틀은 `/exam-engine.js` · `/exam-engine.css`로 뽑았고, 페이지(약 3KB)엔 데이터만 있다.
 
 ```html
@@ -195,7 +196,7 @@ node -e "const fs=require('fs');for(let c=1;c<=22;c++){const f='bjtest'+c+'/inde
 ```
 
 - **새 시험 페이지**: 가장 최근 폴더를 복사해 `<title>`·`EXAM`·두 배열만 바꾼다. 문항 수("빈칸 채우기 8문제")와 번호 범위("1~8번", "9~10번")는 엔진이 배열에서 센다. 내용 시험 번호는 `label`의 숫자를 따른다(안내문에서 번호가 빠지는 시험이 있었음)
-- **⚠️ exam-engine.js·css를 고치면 6개 페이지의 `?v=`를 함께 올린다** (장 페이지의 engine.js와 같은 규칙)
+- **⚠️ exam-engine.js·css를 고치면 7개 페이지의 `?v=`를 함께 올린다** (장 페이지의 engine.js와 같은 규칙)
 - `build_exam_engine.js`는 옛 복붙 → 엔진 변환에 한 번 쓴 기록용이다. 다시 돌리지 않는다
 - 엔진이 만든 화면이 변환 전과 같은지 jsdom(1~4단계 학습·정답 보기·라운드·모의고사·심화·채점·오답 노트)과 Chromium 스크린샷으로 대조했다. 12~14번은 이때 한글 입력 보호(blur 후 이동·guardCarry)가 새로 들어갔다
 

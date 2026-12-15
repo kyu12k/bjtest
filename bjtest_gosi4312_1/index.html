@@ -90,6 +90,9 @@ button:active{transform:scale(.97)}
 .wi{margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--blank-bg);font-size:.93rem;line-height:1.8}
 .wi:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
 .wlabel{font-weight:bold;color:var(--red);margin-bottom:3px}
+.bq{font-size:.93rem;line-height:1.9;background:var(--sec-bg);border-radius:6px;padding:6px 10px;margin:4px 0 6px;word-break:keep-all}
+.bq-ok{color:#198754;font-weight:bold}
+.bq-x{color:var(--red);font-weight:bold;background:rgba(229,62,62,.12);border-radius:4px;padding:0 4px}
 .ok-b{display:inline-block;background:rgba(25,135,84,.1);color:#198754;border-radius:5px;padding:1px 7px;font-size:.82rem;font-weight:bold}
 .fail-b{display:inline-block;background:rgba(229,62,62,.1);color:var(--red);border-radius:5px;padding:1px 7px;font-size:.82rem;font-weight:bold}
 .corr{color:#198754;font-weight:bold;background:rgba(25,135,84,.1);padding:1px 5px;border-radius:4px}
@@ -1156,7 +1159,10 @@ function showResult(score,total,wrongs,mode){
           `${!b.u?'<em style="color:#aaa">(미응답)</em>':diffHtml(b.u,b.a)} → <span class="corr">${b.a}</span>`
         ).join(' / ');
         const allSkip=w.brs.filter(b=>!b.ok).every(b=>!b.u);
-        inner=`<div class="wlabel">${allSkip?'⬜':'❌'} ${w.label}</div><div style="font-size:.9rem;line-height:2">${bHtml}</div>`;
+        // 원래 문제 문장도 함께 — 빈칸 자리에 정답을 넣고, 맞힌 칸은 초록·틀린 칸은 빨강 (2026-12-15)
+        let bk=0;
+        const qHtml=(w.data&&w.data.raw||'').replace(/\{([^}]+)\}/g,(_,a)=>{ const b=w.brs[bk++]||{ok:true}; return `<span class="${b.ok?'bq-ok':'bq-x'}">${a}</span>`; });
+        inner=`<div class="wlabel">${allSkip?'⬜':'❌'} ${w.label}</div>${qHtml?`<div class="bq">${qHtml}</div>`:''}<div style="font-size:.9rem;line-height:2">${bHtml}</div>`;
       }
       wl.innerHTML+=`<div class="wrong-sec"><div class="wi">${inner}</div></div>`;
     });

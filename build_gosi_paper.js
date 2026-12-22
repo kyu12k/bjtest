@@ -4,6 +4,7 @@
 //
 // 사용: 문답지를 gosi_paper_{ID}.js로 옮겨 적고 아래 PAPER만 바꾼 뒤 `node build_gosi_paper.js`
 //   → 폴더 bjtest_gosi{ID}_1 ~ _4, 메인 index.html 카드 4개는 직접 추가
+// 문항 번호: 데이터에 nums가 있으면 문답지에 인쇄된 번호 그대로(빠짐·겹침 포함), 없으면 1번부터.
 // 성구·빈칸 문장은 개역한글 원본(bjtest{N}/index.html)과 띄어쓰기·쉼표·괄호를 빼고 대조한다. 다르면 멈춘다
 // (문답지 오타는 데이터 파일에서 원문대로 고치고 그 파일 머리에 적어 둔다).
 const fs = require('fs');
@@ -40,28 +41,31 @@ for (const stage of ['1', '2', '3', '4']) {
     let stageTotal = 0;
     papers.forEach((p, i) => {
         let num = 0;
+        const count = p.titles.length + p.verses.length + p.blanks.length;
+        if (p.nums && p.nums.length !== count) throw new Error(`${stage}단계 문제지 ${i + 1}: nums ${p.nums.length}개 ≠ 문항 ${count}개`);
+        const no = () => (p.nums ? p.nums[num++] : ++num);   // 문답지에 인쇄된 번호(빠지거나 겹쳐도 그대로)
         const titleData = p.titles.map(ch => {
             if (!TITLES[ch] || TITLES[ch].includes('<')) throw new Error(`${ch}장 제목 이상: ${TITLES[ch]}`);
             const ans = PAPER.data.TITLE_ANSWERS && PAPER.data.TITLE_ANSWERS[ch];
             if (ans && flat(ans) !== flat(TITLES[ch])) throw new Error(`${ch}장 제목: 문답지 "${ans}" ≠ 메인 "${TITLES[ch]}"`);
-            return { num: ++num, q: `계 ${ch}장의 제목을 기록하시오.`, a: TITLES[ch] };
+            return { num: no(), q: `계 ${ch}장의 제목을 기록하시오.`, a: TITLES[ch] };
         });
         const verseData = p.verses.map(([ref, hint, full]) => {
             check(ref, full);
             if (!full.startsWith(hint)) throw new Error(`계 ${ref} 힌트가 전문 앞부분이 아님`);
-            return { num: ++num, ref: `계 ${ref}`, hint, full };
+            return { num: no(), ref: `계 ${ref}`, hint, full };
         });
         const blankData = p.blanks.map(([ref, text]) => {
             check(ref, text);
             if (!/\([^)]+\)/.test(text)) throw new Error(`계 ${ref} 빈칸 없음`);
-            return { num: ++num, ref: `계 ${ref}`, raw: text.replace(/\(\s*([^)]+?)\s*\)/g, '{$1}') };
+            return { num: no(), ref: `계 ${ref}`, raw: text.replace(/\(\s*([^)]+?)\s*\)/g, '{$1}') };
         });
         const chs = [...p.verses, ...p.blanks].map(([ref]) => +ref.split(':')[0]);
         allChs.push(...chs, ...p.titles);
         const R = chRange(chs);
-        EXAMS[`${stage}-${i + 1}`] = { label: `${stage}단계 문제지 ${CIRCLE[i]} · ${R}`, total: num, titleData, verseData, blankData };
-        stageTotal += num;
-        report.push(`  ${CIRCLE[i]} ${R}: 제목${titleData.length} 성구${verseData.length} 빈칸${blankData.length} = ${num}문제`);
+        EXAMS[`${stage}-${i + 1}`] = { label: `${stage}단계 문제지 ${CIRCLE[i]} · ${R}`, total: count, titleData, verseData, blankData };
+        stageTotal += count;
+        report.push(`  ${CIRCLE[i]} ${R}: 제목${titleData.length} 성구${verseData.length} 빈칸${blankData.length} = ${count}문제${p.nums ? ` (번호 ${p.nums[0]}~${p.nums[count - 1]}, 문답지 그대로)` : ''}`);
     });
 
     let html = mock;

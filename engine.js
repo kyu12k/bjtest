@@ -171,13 +171,33 @@ const audioPath = (typeof AUDIO !== 'undefined' && AUDIO) ? AUDIO : null;
     // --- [🏆 모의고사 보스전 로직] ---
     let currentExamIndex = 0;
     let examScore = 0;
-    let examWrongData = [];
+    let examAnswers = []; // 절마다 입력한 값 — 이전 절로 돌아갔을 때 되살린다
     const totalVerses = verses.length;
 
     function startExam() {
-        currentExamIndex = 0; examScore = 0; examWrongData = []; examResults = [];
+        currentExamIndex = 0; examScore = 0; examAnswers = []; examResults = [];
         document.getElementById('exam-play-area').style.display = 'block';
         document.getElementById('exam-result-area').style.display = 'none';
+        renderExamVerse();
+    }
+
+    // '이전 절' 버튼 — 22개 페이지의 HTML을 건드리지 않도록 엔진이 제출 버튼 왼쪽에 넣는다
+    const examPrevBtn = document.createElement('button');
+    examPrevBtn.type = 'button'; examPrevBtn.id = 'examPrevBtn'; examPrevBtn.className = 'btn-prev-exam';
+    examPrevBtn.textContent = '👈 이전 절'; examPrevBtn.onclick = prevExamVerse;
+    {
+        const nextBtn = document.querySelector('#exam-play-area .btn-next-exam');
+        const row = document.createElement('div'); row.className = 'exam-nav';
+        nextBtn.before(row); row.append(examPrevBtn, nextBtn);
+    }
+    function saveExamAnswers() {
+        examAnswers[currentExamIndex] = [...document.querySelectorAll('#examVerseText .exam-input')].map(i => i.value);
+    }
+    // 쓰던 절의 입력도 남겨 두고 돌아간다. 돌아간 절은 다시 제출할 때 새로 채점된다
+    function prevExamVerse() {
+        if (currentExamIndex === 0) return;
+        saveExamAnswers();
+        currentExamIndex--;
         renderExamVerse();
     }
 
@@ -235,6 +255,9 @@ const audioPath = (typeof AUDIO !== 'undefined' && AUDIO) ? AUDIO : null;
         }
 
         document.getElementById('examVerseText').innerHTML = htmlStr;
+        const saved = examAnswers[currentExamIndex];
+        if (saved) document.querySelectorAll('#examVerseText .exam-input').forEach((inp, i) => { inp.value = saved[i] || ''; });
+        examPrevBtn.style.display = currentExamIndex > 0 ? '' : 'none';
 
         setTimeout(() => {
             const firstInput = document.querySelector('.exam-input');
@@ -292,7 +315,6 @@ const audioPath = (typeof AUDIO !== 'undefined' && AUDIO) ? AUDIO : null;
         const inputs = document.querySelectorAll('.exam-input');
         if (!confirmEmptyBlanks([...inputs])) return;
         let isVerseAllCorrect = true;
-        let verseLog = [];
 
         inputs.forEach(input => {
             const userAnswer = input.value;
@@ -304,17 +326,13 @@ const audioPath = (typeof AUDIO !== 'undefined' && AUDIO) ? AUDIO : null;
 
 if (normCmp(cleanUser) !== normCmp(cleanCorrect)) {
                 isVerseAllCorrect = false;
-                verseLog.push({ correct: correctAnswer, wrong: userAnswer || '(빈칸)' });
             }
         });
 
         const _t = collectExamTexts(document.getElementById('examVerseText'));
-        examResults.push({ label: (_t.num ? _t.num + '절' : (currentExamIndex + 1) + '절'), ok: isVerseAllCorrect, user: _t.user, correct: _t.correct, correctHtml: _t.correctHtml });
-        if (isVerseAllCorrect) {
-            examScore++;
-        } else {
-            examWrongData.push({ verseNum: currentExamIndex + 1, fullVerse: verses[currentExamIndex], errors: verseLog });
-        }
+        examResults[currentExamIndex] = { label: (_t.num ? _t.num + '절' : (currentExamIndex + 1) + '절'), ok: isVerseAllCorrect, user: _t.user, correct: _t.correct, correctHtml: _t.correctHtml };
+        examScore = examResults.filter(r => r.ok).length;
+        saveExamAnswers();
 
         currentExamIndex++;
         if (currentExamIndex >= totalVerses) showExamResult();

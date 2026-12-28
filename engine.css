@@ -150,3 +150,6 @@
         .vs-ok { color: #198754; } .vs-wrong { color: #d9534f; } .vs-skip { color: #999; }
 
         .exam-input.exam-empty { background: rgba(255,193,7,.28); border-bottom-color: #e6a700; box-shadow: 0 0 0 2px rgba(230,167,0,.35); }
+        .exam-nav { display: flex; gap: 10px; align-items: stretch; }
+        .exam-nav .btn-next-exam { flex: 1; width: auto; min-width: 0; word-break: keep-all; }
+        .btn-prev-exam { flex: 0 0 auto; margin-top: 25px; padding: 12px 16px; border: 2px solid var(--exam-color); border-radius: 12px; background: transparent; color: var(--exam-color); font-size: 1rem; font-weight: bold; font-family: inherit; cursor: pointer; white-space: nowrap; }

@@ -34,6 +34,8 @@ PWA 지원 (manifest.json + sw.js).
   bjtest_gosi1031/         ← 10/31 천국고시 대비 (1단계 계3~4 · 2단계 6~8 · 3단계 10~12 · 4단계 15~18, 모든 절). build_gosi1031.js로 생성. 4단계 자문회용 문답지(25문항)는 별도 문제지 4A, ?exam=4A로 연다
   bjtest_gosi1128_{1~4}/   ← 11/28 6차 천국고시 모의고사 대비 — 단계마다 페이지 하나(1단계 계4~5 · 2단계 9~10 · 3단계 13~15 · 4단계 19~22, 모든 절). build_gosi.js로 생성. 다음 천국고시는 build_gosi.js의 GOSI만 바꿔 다시 돌린다
   bjtest_gosi4312_{1~4}/   ← 신 43년 천국고시 2차 본고사 대비 — 받은 문답지(PDF) 그대로, 단계마다 페이지 하나. build_gosi_paper.js가 gosi_paper_4312.js(문답지 옮겨 적은 데이터)로 생성. 문제지는 1단계 2개·2단계 2개·3단계 3개·4단계 3개
+  diagram.js               ← ★ 전개도 연습 공용 (보기·내용·자리·백지 4단계 + 모의고사 1번 문항). 페이지는 DIAGRAM 데이터만
+  bjtest1_exam4401/        ← 1/3 신 44년 1차 인 맞음 확인 시험 (계 1장 전개도·제목 2·성구 4·빈칸 5). build_seal_exam.js로 생성
   exam-engine.js           ← ★ 인 맞음 확인 시험 페이지 공통 엔진 (아래 6개). build_exam_engine.js로 뽑아냄
   exam-engine.css          ← ★ 같은 페이지들의 공통 스타일
   bjtest12_exam/ · bjtest13_exam/   ← 18차(10/11) 이전 인 맞음 확인 시험 (계 12·13장)
@@ -199,6 +201,13 @@ node -e "const fs=require('fs');for(let c=1;c<=22;c++){const f='bjtest'+c+'/inde
 - **⚠️ exam-engine.js·css를 고치면 7개 페이지의 `?v=`를 함께 올린다** (장 페이지의 engine.js와 같은 규칙)
 - `build_exam_engine.js`는 옛 복붙 → 엔진 변환에 한 번 쓴 기록용이다. 다시 돌리지 않는다
 - 엔진이 만든 화면이 변환 전과 같은지 jsdom(1~4단계 학습·정답 보기·라운드·모의고사·심화·채점·오답 노트)과 Chromium 스크린샷으로 대조했다. 12~14번은 이때 한글 입력 보호(blur 후 이동·guardCarry)가 새로 들어갔다
+
+### 전개도형 인 맞음 시험 — `build_seal_exam.js` (2026-12-29~, 손으로 고치지 않는다)
+
+- 시험 유형이 전개도·제목·성구·빈칸이면 이것, 빈칸+내용이면 `exam-engine.js`. 생성기의 `EXAM`(제목·절·`diagram`)만 바꿔 돌린다
+- `bjtest_mock` 엔진 + `applyCommon` + `/diagram.js`. 전개도는 격자 위치(`r`·`c`·`span`)와 `ref`·`notes`로 적는다. `any: true`면 그 칸 안의 순서는 무관(요약/결론)
+- 전개도 채점은 `diagram.js`의 `dnorm`: 띄어쓰기·괄호 무시, 숫자 사이 `~ - , ·`는 같은 것으로, 맨 앞 "계" 생략 가능. "1:18"과 "1:1~8"은 구분한다
+- **⚠️ `diagram.js`를 고치면 `DG_VER`를 올리고 생성기를 다시 돌린다**
 
 ### 천국고시 페이지 — 생성기 두 개 (손으로 고치지 않는다)
 

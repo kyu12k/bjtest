@@ -78,9 +78,6 @@ rep('최근 기록 (이 단계·유형)', '최근 기록');
 rep(`    +'<th style="padding:4px 6px;font-weight:normal">단계</th>'\n`, '');
 rep(`      <td style="padding:6px">\${r.stage?r.stage+'단계':'-'}</td>\n`, '');
 
-// 휴대폰에서 nav.js의 신고 버튼이 '푼 문제만 채점' 버튼을 덮어 눌리지 않는다 → 한 줄 위로
-rep('/* ── 틀린 부분 찾기 ── */', '@media(max-width:600px){#partialBtn,#poolPartialBtn{bottom:84px!important}}\n/* ── 틀린 부분 찾기 ── */');
-
 const mainAt = html.indexOf('<script>\nwindow.onscroll');
 if (mainAt < 0) throw new Error('본 스크립트 못 찾음');
 html = html.slice(0, mainAt) + `<script>\nconst DIAGRAM = ${JSON.stringify(EXAM.diagram, null, 1)};\n</script>\n<script src="/diagram.js?v=${DG_VER}"></script>\n` + html.slice(mainAt);

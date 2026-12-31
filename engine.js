@@ -190,6 +190,10 @@ const audioPath = (typeof AUDIO !== 'undefined' && AUDIO) ? AUDIO : null;
         const row = document.createElement('div'); row.className = 'exam-nav';
         nextBtn.before(row); row.append(examPrevBtn, nextBtn);
     }
+    // 지금 몇 장 몇 절인지 문제 바로 위에 크게 — 본문 앞 작은 숫자만으로는 절을 착각한다는 신고(#6)
+    const examVerseRef = document.createElement('div');
+    examVerseRef.id = 'examVerseRef'; examVerseRef.className = 'exam-verse-ref';
+    document.getElementById('examVerseText').before(examVerseRef);
     function saveExamAnswers() {
         examAnswers[currentExamIndex] = [...document.querySelectorAll('#examVerseText .exam-input')].map(i => i.value);
     }
@@ -215,8 +219,9 @@ const audioPath = (typeof AUDIO !== 'undefined' && AUDIO) ? AUDIO : null;
     function renderExamVerse() {
         const _hmRow = document.getElementById('hardModeToggleRow');
         if (_hmRow) _hmRow.style.display = activeLevel === 4 ? 'block' : 'none';
-        document.getElementById('examProgressText').innerText = `[${activeLevel}단계] ${currentExamIndex + 1} / ${totalVerses} 절`;
+        document.getElementById('examProgressText').innerText = `[${activeLevel}단계] ${totalVerses}절 중 ${currentExamIndex + 1}번째`;
         const verseStr = verses[currentExamIndex];
+        examVerseRef.textContent = `📖 계 ${CH}장 ${parseInt(verseStr, 10)}절`;
         let htmlStr = "";
 
         if (activeLevel === 1) {

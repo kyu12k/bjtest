@@ -190,6 +190,8 @@
         .btn-dark:active { transform: scale(0.95); }
         
         /* 🎮 리스트형(1열 종대) 레이아웃 */
+        .start-guide { margin: 18px 10px 6px; text-align: center; font-size: 1.15rem; font-weight: bold; color: var(--primary-color); word-break: keep-all; }
+
         .stage-list {
             display: flex;
             flex-direction: column;
@@ -396,6 +398,8 @@
             </button>
         </div>
     </header>
+
+    <p class="start-guide">👇 공부할 장을 누르면 시작됩니다</p>
 
     <div class="stage-list" id="stageList">
         </div>
@@ -625,6 +629,7 @@
         <ul>
             <li><strong>텔레그램/인앱 브라우저:</strong> 우측 상단 메뉴(⋮)를 눌러 <strong>'브라우저로 열기'</strong>를 먼저 선택해 주세요.</li>
             <li><strong>안드로이드(Chrome):</strong> 상단에 나타나는 <strong>'앱 설치'</strong> 버튼을 클릭하세요.</li>
+            <li><strong>삼성 인터넷:</strong> <strong>메뉴(☰)</strong> → <strong>'현재 페이지 추가'</strong> → <strong>'홈 화면'</strong>을 차례로 눌러주세요. 다음부터는 홈 화면의 아이콘으로 바로 들어올 수 있습니다.</li>
             <li><strong>아이폰(Safari):</strong> 하단 <strong>'공유'</strong> 버튼 클릭 후 <strong>'홈 화면에 추가'</strong>를 눌러주세요.</li>
         </ul>
         <button class="modal-close-btn" onclick="closeManual()">확인했습니다</button>
